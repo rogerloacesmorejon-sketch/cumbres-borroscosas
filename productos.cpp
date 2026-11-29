@@ -31,7 +31,7 @@ int seleccionarProducto(const Sistema& sistema) {
     int idElegido = leerEntero("ID del producto: ", 1, ID_MAXIMO);
     int pos = buscarIndiceProducto(sistema, idElegido);
     if (pos == -1) {
-        cout << "  No existe ningún producto con el ID " << idElegido << ".\n";
+        cout << "  No existe ningun producto con el ID " << idElegido << ".\n";
     }
     return pos;
 }
@@ -57,7 +57,7 @@ void imprimirTablaProductos(const vector<Producto>& lista) {
 // Aviso de coherencia: precio de venta menor que el de compra.
 static void avisarSiHayPerdida(const Producto& prod) {
     if (prod.precioVenta < prod.precioCompra) {
-        cout << "  Aviso: el precio de venta es menor que el de compra; cada venta dará pérdidas.\n";
+        cout << "  Aviso: el precio de venta es menor que el de compra; cada venta dara perdidas.\n";
     }
 }
 
@@ -87,9 +87,9 @@ void registrarProducto(Sistema& sistema) {
     Producto nuevo;
     nuevo.id           = nuevoId;
     nuevo.nombre       = leerTexto("Nombre: ");
-    nuevo.categoria    = leerTexto("Categoría: ");
-    nuevo.precioCompra = leerDecimal("Precio de compra: £", PRECIO_MINIMO, IMPORTE_MAXIMO);
-    nuevo.precioVenta  = leerDecimal("Precio de venta: £", PRECIO_MINIMO, IMPORTE_MAXIMO);
+    nuevo.categoria    = leerTexto("Categoria: ");
+    nuevo.precioCompra = leerDecimal("Precio de compra: $", PRECIO_MINIMO, IMPORTE_MAXIMO);
+    nuevo.precioVenta  = leerDecimal("Precio de venta: $", PRECIO_MINIMO, IMPORTE_MAXIMO);
     nuevo.cantidad     = leerEntero("Cantidad inicial: ", 0, CANTIDAD_MAXIMA);
     avisarSiHayPerdida(nuevo);
     agregarProducto(sistema, nuevo);
@@ -101,7 +101,7 @@ static bool compararPorId(const Producto& a, const Producto& b) { return a.id < 
     void listarProductos(const Sistema& sistema) {
     vector<Producto> ordenados = sistema.productos;
     sort(ordenados.begin(), ordenados.end(), compararPorId);
-    cout << "\n--- Catálogo: " << ordenados.size() << " producto(s), ordenados por ID ---\n";
+    cout << "\n--- Catalogo: " << ordenados.size() << " producto(s), ordenados por ID ---\n";
     imprimirTablaProductos(ordenados);
 }
 
@@ -130,7 +130,7 @@ void buscarProducto(const Sistema& sistema) {
         string patron = aMinusculas(leerTexto("Texto a buscar: "));
         vector<Producto> encontrados = coincidenciasPorNombre(sistema, patron);
         if (encontrados.empty()) {
-            cout << "  Ningún producto contiene \"" << patron << "\" en su nombre.\n";
+            cout << "  Ningun producto contiene \"" << patron << "\" en su nombre.\n";
         } else {
             imprimirTablaProductos(encontrados);
         }
@@ -144,15 +144,15 @@ void modificarProducto(Sistema& sistema) {
     Producto& prod = sistema.productos[pos];
     imprimirTablaProductos({prod});
     // El ID no es un campo editable (RF-08).
-    int campo = elegirOpcion("¿QUÉ DESEA MODIFICAR?",
-                             {"Nombre", "Categoría", "Precio de compra", "Precio de venta"},
+    int campo = elegirOpcion("QUE DESEA MODIFICAR?",
+                             {"Nombre", "Categoria", "Precio de compra", "Precio de venta"},
                              "Cancelar");
     switch (campo) {
-        case 0: cout << "  Modificación cancelada.\n"; return;
+        case 0: cout << "  Modificacion cancelada.\n"; return;
         case 1: prod.nombre       = leerTexto("Nuevo nombre: "); break;
-        case 2: prod.categoria    = leerTexto("Nueva categoría: "); break;
-        case 3: prod.precioCompra = leerDecimal("Nuevo precio de compra: £", PRECIO_MINIMO, IMPORTE_MAXIMO); break;
-        case 4: prod.precioVenta  = leerDecimal("Nuevo precio de venta: £", PRECIO_MINIMO, IMPORTE_MAXIMO); break;
+        case 2: prod.categoria    = leerTexto("Nueva categoria: "); break;
+        case 3: prod.precioCompra = leerDecimal("Nuevo precio de compra: $", PRECIO_MINIMO, IMPORTE_MAXIMO); break;
+        case 4: prod.precioVenta  = leerDecimal("Nuevo precio de venta: $", PRECIO_MINIMO, IMPORTE_MAXIMO); break;
     }
     avisarSiHayPerdida(prod);
     cout << "  Producto actualizado:\n";
@@ -166,10 +166,10 @@ void eliminarProducto(Sistema& sistema) {
     const Producto& prod = sistema.productos[pos];
     imprimirTablaProductos({prod});
     if (prod.cantidad > 0) {
-        cout << "  Aviso: todavía quedan " << prod.cantidad << " unidades en el almacén.\n";
+        cout << "  Aviso: todavia quedan " << prod.cantidad << " unidades en el almacen.\n";
     }
-    if (!confirmar("¿Seguro que desea eliminar este producto?")) {
-        cout << "  Eliminación cancelada.\n";
+    if (!confirmar("Seguro que desea eliminar este producto?")) {
+        cout << "  Eliminacion cancelada.\n";
         return;
     }
     string nombreEliminado = prod.nombre;
@@ -190,10 +190,10 @@ static vector<string> categoriasUnicas(const Sistema& sistema) {
 
 static vector<Producto> filtrarPorCategoria(const Sistema& sistema) {
     vector<string> disponibles = categoriasUnicas(sistema);
-    cout << "Categorías existentes:";
+    cout << "Categorias existentes:";
     for (size_t k = 0; k < disponibles.size(); ++k) cout << " [" << disponibles[k] << "]";
     cout << "\n";
-    string buscada = aMinusculas(leerTexto("Categoría: "));
+    string buscada = aMinusculas(leerTexto("Categoria: "));
     vector<Producto> salida;
     for (size_t k = 0; k < sistema.productos.size(); ++k) {
         if (aMinusculas(sistema.productos[k].categoria) == buscada) {
@@ -204,8 +204,8 @@ static vector<Producto> filtrarPorCategoria(const Sistema& sistema) {
 }
 
 static vector<Producto> filtrarPorRangoPrecio(const Sistema& sistema) {
-    double piso  = leerDecimal("Precio mínimo: £", 0, IMPORTE_MAXIMO);
-    double techo = leerDecimal("Precio máximo: £", piso, IMPORTE_MAXIMO);
+    double piso  = leerDecimal("Precio minimo: $", 0, IMPORTE_MAXIMO);
+    double techo = leerDecimal("Precio maximo: $", piso, IMPORTE_MAXIMO);
     vector<Producto> salida;
     for (size_t k = 0; k < sistema.productos.size(); ++k) {
         const Producto& prod = sistema.productos[k];
@@ -219,7 +219,7 @@ void filtrarProductos(const Sistema& sistema) {
         cout << "  No hay productos registrados.\n";
         return;
     }
-    int modo = elegirOpcion("FILTRAR CATÁLOGO", {"Por categoría", "Por rango de precio de venta"});
+    int modo = elegirOpcion("FILTRAR CATALOGO", {"Por categoria", "Por rango de precio de venta"});
     vector<Producto> resultado;
     if (modo == 1) {
         resultado = filtrarPorCategoria(sistema);
@@ -229,7 +229,7 @@ void filtrarProductos(const Sistema& sistema) {
         return;
     }
     if (resultado.empty()) {
-        cout << "  Ningún producto cumple el criterio.\n";
+        cout << "  Ningun producto cumple el criterio.\n";
     } else {
         imprimirTablaProductos(resultado);
     }
@@ -240,7 +240,7 @@ void menuProductos(Sistema& sistema) {
     while (true) {
         int opcion = elegirOpcion("PRODUCTOS", {"Registrar producto", "Listar productos",
                                                 "Buscar producto", "Modificar producto",
-                                                "Eliminar producto", "Filtrar catálogo"});
+                                                "Eliminar producto", "Filtrar catalogo"});
         if (opcion == 0) return;
         switch (opcion) {
             case 1: registrarProducto(sistema);  break;
